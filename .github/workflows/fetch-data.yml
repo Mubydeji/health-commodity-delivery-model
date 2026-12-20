@@ -1,0 +1,36 @@
+name: Fetch data
+
+# Manual only. Downloads the archived USAID file, checks its checksum, keeps the columns the
+# project uses and commits them as data/raw/orders.csv.gz. The shell used to build the project
+# cannot reach the archive, so GitHub does this step.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Download the archived copy
+        run: |
+          curl -L --retry 3 --fail --max-time 900 -o /tmp/delivery.csv \
+            "https://web.archive.org/web/20250129194228id_/https://data.usaid.gov/api/views/tikn-bfy4/rows.csv?accessType=DOWNLOAD"
+          ls -l /tmp/delivery.csv
+      - name: Check, trim and write
+        run: |
+          pip install -q pandas==3.1.2
+          python scripts/prepare_raw.py --src /tmp/delivery.csv --out data/raw/orders.csv.gz
+      - name: Commit the file
+        run: |
+          git config user.name "Mubarak Adedeji"
+          git config user.email "142223037+Mubydeji@users.noreply.github.com"
+          git add data/raw/orders.csv.gz
+          git commit -m "Add the trimmed USAID order data" || echo "No change"
+          git push
