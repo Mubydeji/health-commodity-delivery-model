@@ -33,7 +33,7 @@ What this says:
 
 - The model finds some order-time signal. PR-AUC is about 46% above the late rate.
 - The signal is small. ROC-AUC near 0.6 is not enough to act on one order.
-- The late rate fell from 72% (2016) to 7 to 11% (2019 to 2023). A single late rate from 2018 on gives a lower Brier score than the model. Most of the model's gain over the baseline comes from the baseline being thrown off by the early years.
+- The late rate fell from 72% (2016) to 7 to 11% (2019 to 2023). A single late rate from 2018 on gives a lower Brier score than the model. The baseline improves a lot when training starts in 2018 (Brier 0.1013 to 0.0858), so the early years hurt it more than they hurt the model.
 - The model predicts up to 28% for its riskiest orders, and about 14% of them are late (see `outputs/calibration.png`). It over-states risk at the top.
 - Dropping the agreed-date gap does not hurt the score, so the result does not depend on that assumption.
 
