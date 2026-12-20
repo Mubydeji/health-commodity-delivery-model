@@ -1,0 +1,41 @@
+name: Inspect data
+
+# Manual only. Downloads the public USAID file and prints its columns and a summary to the log.
+# Nothing is saved to the repo.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Download
+        run: |
+          curl -L --retry 3 --fail -o delivery.csv "https://data.usaid.gov/api/views/tikn-bfy4/rows.csv?accessType=DOWNLOAD"
+          ls -l delivery.csv
+          head -c 1500 delivery.csv
+      - name: Summarise
+        run: |
+          pip install -q pandas
+          python - <<'PY'
+          import pandas as pd
+          pd.set_option("display.width", 250)
+          pd.set_option("display.max_columns", 60)
+          pd.set_option("display.max_colwidth", 40)
+          df = pd.read_csv("delivery.csv", low_memory=False)
+          print(df.shape)
+          print(df.dtypes.to_string())
+          print(df.isna().mean().round(3).to_string())
+          print(df.head(5).T.to_string())
+          for c in df.columns:
+              n = df[c].nunique()
+              if n <= 15:
+                  print(c, df[c].value_counts(dropna=False).head(15).to_dict())
+          PY
