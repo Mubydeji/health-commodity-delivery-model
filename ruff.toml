@@ -1,0 +1,10 @@
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "I", "B", "S"]
+
+[lint.per-file-ignores]
+
+# Test queries only use paths made by the test itself.
+"tests/*" = ["S101", "S603", "S607", "S608"]

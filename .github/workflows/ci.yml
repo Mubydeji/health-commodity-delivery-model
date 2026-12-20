@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Lint and test
+        run: make test
+      - name: Run the experiment (checks it finishes and writes its outputs)
+        run: |
+          make experiment
+          test -s outputs/metrics.json && test -s outputs/calibration.png
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks (pinned, checksum checked)
+        run: scripts/install_gitleaks.sh "$HOME/.local/bin" && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Scan full history for secrets
+        run: gitleaks detect --source . --log-opts="--all" --redact --config .gitleaks.toml
+      - name: Check no AI tool is named as author or contributor
+        run: scripts/check_authors.sh
