@@ -20,17 +20,18 @@ class RateBaseline:
     do not give extreme values.
     """
 
-    def __init__(self, k: float = 10.0):
+    def __init__(self, k: float = 10.0, target: str = "late"):
         self.k = k
+        self.target = target
 
     def fit(self, df: pd.DataFrame) -> RateBaseline:
-        self.overall = df["late"].mean()
+        self.overall = df[self.target].mean()
         self.country = self._rates(df, ["Country"], {}, self.overall)
         self.pair = self._rates(df, ["Country", "Product Category"], self.country, self.overall)
         return self
 
     def _rates(self, df, keys, parent, fallback):
-        g = df.groupby(keys)["late"].agg(["sum", "count"])
+        g = df.groupby(keys)[self.target].agg(["sum", "count"])
         rates = {}
         for idx, row in g.iterrows():
             p = parent.get(idx[0] if isinstance(idx, tuple) else idx, fallback) if parent else fallback
@@ -45,18 +46,11 @@ class RateBaseline:
         return np.array(out)
 
 
-def make_gbm(**params) -> HistGradientBoostingClassifier:
-    cat_mask = [c in CATEGORICAL for c in FEATURES]
+def make_gbm(features: list[str] | None = None, **params) -> HistGradientBoostingClassifier:
+    cat_mask = [c in CATEGORICAL for c in (features or FEATURES)]
     return HistGradientBoostingClassifier(
         categorical_features=cat_mask, random_state=SEED, early_stopping=False, **params
     )
-
-
-def encode(df: pd.DataFrame) -> pd.DataFrame:
-    x = df[FEATURES].copy()
-    for c in CATEGORICAL:
-        x[c] = x[c].astype("category")
-    return x
 
 
 MAX_LEVELS = 50
@@ -71,10 +65,12 @@ def categories_from(train: pd.DataFrame) -> dict[str, list[str]]:
     return cats
 
 
-def encode_with(df: pd.DataFrame, cats: dict[str, list[str]]) -> pd.DataFrame:
+def encode_with(df: pd.DataFrame, cats: dict[str, list[str]], features: list[str] | None = None) -> pd.DataFrame:
     """Use the training categories. Values not seen in training become "other", as in real use."""
-    x = df[FEATURES].copy()
+    x = df[features or FEATURES].copy()
     for c in CATEGORICAL:
+        if c not in x:
+            continue
         known = set(cats[c])
         x[c] = pd.Categorical(x[c].where(x[c].isin(known), "other"), categories=cats[c])
     return x
@@ -92,3 +88,8 @@ def scores(y, p) -> dict[str, float]:
 def calibration_points(y, p, bins: int = 8):
     frac, mean = calibration_curve(y, p, n_bins=bins, strategy="quantile")
     return mean, frac
+
+
+def trailing_rate(df: pd.DataFrame) -> np.ndarray:
+    """Simple rival: the country's late rate over the last 180 days, else the overall 90-day rate."""
+    return df["hist_country_180"].fillna(df["hist_all_90"]).fillna(df["hist_all_90"].median()).to_numpy()

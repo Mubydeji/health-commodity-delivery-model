@@ -6,36 +6,47 @@ Can we estimate, when an order is entered, whether a health commodity shipment w
 This project tests that on 43,379 real order lines (2016 to 2024) from the USAID Global Health
 Supply Chain program, using only facts known at order time and a split by order date.
 
-**Result: a small gain in ranking, no reliable gain in calibrated probabilities.**
-The model ranks late orders better than a country and product baseline, but the signal is weak
-(ROC-AUC 0.60) and it does not beat a flat late rate from recent years on Brier score.
+**Result: order-time facts carry a small signal, and extra effort did not raise it.**
+The best model ranks late orders a little better than chance (ROC-AUC about 0.6) and is slightly
+better calibrated than a single late rate. Adding recent delivery history did not help ranking.
+I treat about 0.6 as the ceiling for what this file can say before an order ships.
 
 ## Results (test: orders entered 2022 to 2023, 8,747 lines, 9.1% late)
 
-| | PR-AUC | ROC-AUC | Brier (lower is better) |
+| Late delivery | PR-AUC | ROC-AUC | Brier (lower is better) |
 |---|---|---|---|
-| Gradient boosting | 0.133 | 0.596 | 0.0855 |
+| Boosting, order facts only | 0.133 | 0.596 | 0.0855 |
+| Boosting, order facts and recent history | 0.131 | 0.564 | 0.0846 |
+| Trailing country late rate (last 180 days) | 0.112 | 0.532 | 0.0882 |
 | Country and product rate baseline | 0.099 | 0.514 | 0.1013 |
 | Same late rate for every order (2016 to 2021) | 0.091 | 0.500 | 0.0961 |
 
 A model with no skill scores a PR-AUC equal to the late rate, 0.091.
 
-Checks:
+Severe delay (late and more than 30 days after the agreed date, 5.0% of test lines):
+
+| | PR-AUC | ROC-AUC | Brier |
+|---|---|---|---|
+| Boosting, order facts only | 0.067 | 0.578 | 0.0500 |
+| Boosting, order facts and recent history | 0.074 | 0.546 | 0.0489 |
+| Same rate for every order | 0.050 | 0.500 | 0.0530 |
+
+Other checks (late delivery, with recent history):
 
 | Check | PR-AUC | ROC-AUC | Brier |
 |---|---|---|---|
-| Train from 2018 instead of 2016: model | 0.132 | 0.618 | 0.0874 |
-| Train from 2018: baseline | 0.123 | 0.569 | 0.0858 |
-| Train from 2018: same rate for every order | 0.091 | 0.500 | 0.0832 |
-| Model without the agreed-date gap | 0.142 | 0.606 | 0.0847 |
+| Train from 2018 instead of 2016 | 0.132 | 0.573 | 0.0850 |
+| Same, but a single late rate from 2018 for every order | 0.091 | 0.500 | 0.0832 |
+| Without the agreed-date gap | 0.131 | 0.571 | 0.0852 |
 
 What this says:
 
-- The model finds some order-time signal. PR-AUC is about 46% above the late rate.
-- The signal is small. ROC-AUC near 0.6 is not enough to act on one order.
-- The late rate fell from 72% (2016) to 7 to 11% (2019 to 2023). A single late rate from 2018 on gives a lower Brier score than the model. The baseline improves a lot when training starts in 2018 (Brier 0.1013 to 0.0858), so the early years hurt it more than they hurt the model.
-- The model predicts up to 28% for its riskiest orders, and about 14% of them are late (see `outputs/calibration.png`). It over-states risk at the top.
-- Dropping the agreed-date gap does not hurt the score, so the result does not depend on that assumption.
+- Order-time facts give a real but small signal. PR-AUC is about 46% above the late rate. ROC-AUC near 0.6 is too low to act on a single order.
+- Recent history (trailing late rates by country, transport mode, product category and product) did not improve ranking. It lowered Brier score by 0.001.
+- Severe delay is no easier to predict than late delivery.
+- The late rate fell from 72% (2016) to 7 to 11% (2019 to 2023). When training starts in 2018, a single late rate for every order gives a lower Brier score (0.0832) than any model here (0.0850 or higher). In plain terms: for probabilities, a flat recent rate is hard to beat.
+- The likely reason: lateness mostly comes from steps after the order is entered (approval, sourcing, manufacture, shipping), and those columns are excluded on purpose. This is a reading of the result, not something I tested.
+- Dropping the agreed-date gap changes little, so the result does not depend on that assumption.
 
 ![Calibration](outputs/calibration.png)
 
@@ -44,10 +55,10 @@ What this says:
 Full notes are in [docs/design.md](docs/design.md). In short:
 
 - **Target:** the line is late (status "Delivered - Late"). The file's own on-time flag counts early deliveries as misses, so it is not used.
-- **Features:** only values set when the order is entered or agreed. Stage durations, actual dates, revised dates and on-time flags are excluded, and a test scrambles them to prove the features do not change.
+- **Features:** only values set when the order is entered or agreed, plus trailing late rates built from lines already delivered before the order date (a test flips later outcomes and checks the history does not change). Stage durations, actual dates, revised dates and on-time flags are excluded, and a test scrambles them to prove the features do not change.
 - **Split:** train 2016 to 2020, choose settings on 2021, test on 2022 to 2023. 2024 is left out: only orders already delivered are in the file, so its late rate (2.2%) is too low.
 - **Baseline:** late rate by country and product category, with fallbacks.
-- **Model:** scikit-learn gradient boosting, 16 settings tried on 2021.
+- **Model:** scikit-learn gradient boosting, 16 settings tried on 2021. I ran the history version once and did not tune further against the test years.
 
 ## Data
 
@@ -61,7 +72,7 @@ lists it as public data.
 ## Run it
 
 ```
-make test         # lint and 12 tests
+make test         # lint and 17 tests
 make experiment   # fits the models, writes outputs/metrics.json and outputs/calibration.png
 ```
 

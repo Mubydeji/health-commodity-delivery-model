@@ -23,6 +23,8 @@ def test_file_is_the_one_checked_in_the_fetch_step():
 def test_target_counts(df):
     assert len(df) == 43379  # 17 lines have no delivery status yet
     assert int(df["late"].sum()) == 7864
+    assert (df["late_severe"] <= df["late"]).all()
+    assert 0 < df["late_severe"].sum() < df["late"].sum()
 
 
 def test_early_delivery_is_not_late(df):
@@ -32,7 +34,9 @@ def test_early_delivery_is_not_late(df):
 
 
 def test_no_forbidden_column_is_a_feature():
-    assert not set(data.FEATURES) & set(data.FORBIDDEN)
+    assert not set(data.FEATURES_V2) & set(data.FORBIDDEN)
+    assert "done_date" not in data.FEATURES_V2
+    assert "late_severe" not in data.FEATURES_V2
     assert "late" not in data.FEATURES
     assert "order_year" not in data.FEATURES
 
