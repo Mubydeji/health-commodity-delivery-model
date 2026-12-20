@@ -60,6 +60,19 @@ Full notes are in [docs/design.md](docs/design.md). In short:
 - **Baseline:** late rate by country and product category, with fallbacks.
 - **Model:** scikit-learn gradient boosting, 16 settings tried on 2021. I ran the history version once and did not tune further against the test years.
 
+## Dashboard
+
+An interactive page shows the late rate by year, country, transport mode and product category, with filters.
+It is built from counts only (4,078 summary rows), not individual orders.
+Live at [mubydeji.github.io/delivery-dashboard](https://mubydeji.github.io/delivery-dashboard/).
+
+```
+python scripts/build_dashboard.py --out dashboard/index.html
+```
+
+Tests check that the summary adds up to the raw totals (43,379 orders, 7,864 late) and that the page holds no order-level fields.
+The page opens on 2019 to 2023 because the late rate fell from 72% in 2016 to a steadier 7 to 11% after 2018, and mixing the two periods misleads.
+
 ## Data
 
 USAID GHSC-PSM Health Commodity Delivery Dataset ([catalog entry](https://catalog.data.gov/dataset/usaid-ghsc-psm-health-commodity-delivery-dataset)).

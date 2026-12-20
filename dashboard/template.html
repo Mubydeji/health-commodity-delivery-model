@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Late deliveries in health commodity supply | Mubarak Adedeji</title>
+<meta name="description" content="Where health commodity orders arrive late. 43,379 real USAID order lines from 2016 to 2024, by year, country, transport mode and product category." />
+<meta name="author" content="Mubarak Adedeji" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230B1F3A'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='800' text-anchor='middle' fill='%23C9973F'%3EMA%3C/text%3E%3C/svg%3E" />
+<style>
+@font-face { font-family: 'Bricolage Grotesque'; src: url('../fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Instrument Sans'; src: url('../fonts/instrument-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy: #0B1F3A; --navy-deep: #071527; --blue: #1A4B8C; --gold: #C9973F; --gold-ink: #7A5518;
+  --clay: #B4532A; --paper: #F4F5F7; --white: #FFFFFF; --ink: #131A26; --muted: #4B5563; --rule: #D8DCE3;
+  --display: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif;
+  --sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+html { scroll-behavior: smooth; }
+body { font-family: var(--sans); font-size: 16px; line-height: 1.55; color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
+a { color: var(--blue); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 3px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 1.25rem; }
+.topbar { background: var(--navy-deep); }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 54px; }
+.topbar a { color: #fff; text-decoration: none; font-family: var(--display); font-weight: 700; }
+.topbar a.back { font-family: var(--sans); font-weight: 500; font-size: 0.92rem; color: rgba(255,255,255,0.8); }
+header.head { background: var(--navy); color: #fff; padding: 2.2rem 0 2.4rem; }
+header.head h1 { font-family: var(--display); font-size: clamp(1.7rem, 4.5vw, 2.5rem); line-height: 1.1; font-weight: 700; max-width: 22ch; }
+header.head p { margin-top: 0.9rem; max-width: 62ch; color: rgba(255,255,255,0.86); }
+.filters { background: var(--white); border-bottom: 1px solid var(--rule); position: sticky; top: 0; z-index: 20; }
+.filters .wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.7rem 1rem; padding-top: 0.8rem; padding-bottom: 0.8rem; align-items: end; }
+.filters label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.2rem; }
+.filters select { width: 100%; font: inherit; font-size: 0.95rem; padding: 0.45rem 0.5rem; border: 1px solid #9AA3B2; border-radius: 6px; background: #fff; color: var(--ink); }
+.filters button { font: inherit; font-size: 0.92rem; font-weight: 600; padding: 0.5rem 0.9rem; border: 1px solid var(--navy); background: var(--navy); color: #fff; border-radius: 6px; cursor: pointer; }
+.filters button:hover { background: var(--blue); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.5rem 0 1rem; }
+.kpi { background: var(--white); border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.1rem; }
+.kpi .v { font-family: var(--display); font-size: 2rem; font-weight: 700; color: var(--navy); line-height: 1.1; }
+.kpi .l { font-size: 0.88rem; color: var(--muted); margin-top: 0.25rem; }
+.read { background: #fff; border-left: 4px solid var(--gold); padding: 0.9rem 1.1rem; border-radius: 0 8px 8px 0; margin-bottom: 1.5rem; }
+.read p + p { margin-top: 0.4rem; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+.grid > *, .card { min-width: 0; }
+@media (min-width: 900px) { .grid.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+@media (max-width: 600px) {
+  .years { gap: 3px; } .yearlabels { gap: 3px; } .years .val { font-size: 0.62rem; } .yearlabels span { font-size: 0.7rem; }
+  .r { grid-template-columns: 34% minmax(0, 1fr) auto; gap: 0.45rem; font-size: 0.84rem; }
+  .card { padding: 1rem 0.9rem 1.1rem; }
+}
+.more { margin-top: 0.7rem; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--blue); background: none; border: 1px solid var(--blue); border-radius: 6px; padding: 0.4rem 0.8rem; cursor: pointer; }
+.more:hover { background: #EEF3FA; }
+.card { background: var(--white); border: 1px solid var(--rule); border-radius: 10px; padding: 1.1rem 1.2rem 1.2rem; }
+.card h2 { font-family: var(--display); font-size: 1.15rem; color: var(--navy); line-height: 1.25; }
+.card .sub { font-size: 0.86rem; color: var(--muted); margin: 0.2rem 0 0.9rem; }
+.years { display: flex; align-items: flex-end; gap: 6px; height: 230px; padding-top: 22px; border-bottom: 1px solid var(--rule); }
+.years .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
+.years .bar { width: 100%; background: var(--blue); border-radius: 3px 3px 0 0; min-height: 2px; }
+.years .col.off .bar { background: #A9B4C6; }
+.years .col.part .bar { background: repeating-linear-gradient(45deg, var(--blue), var(--blue) 4px, #6E8FBF 4px, #6E8FBF 8px); }
+.years .val { font-size: 0.78rem; font-weight: 600; color: var(--ink); margin-bottom: 3px; white-space: nowrap; }
+.yearlabels { display: flex; gap: 6px; margin-top: 4px; }
+.yearlabels span { flex: 1; text-align: center; font-size: 0.8rem; color: var(--muted); }
+.rows { display: grid; gap: 0.35rem; }
+.r { display: grid; grid-template-columns: minmax(90px, 36%) 1fr auto; gap: 0.6rem; align-items: center; font-size: 0.9rem; }
+.r .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r .track { background: #E9ECF1; border-radius: 3px; height: 14px; }
+.r .fill { display: block; height: 100%; background: var(--blue); border-radius: 3px; min-width: 2px; }
+.r.hi .fill { background: var(--clay); }
+.r.sel .name { font-weight: 700; }
+.r .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.r .num small { color: var(--muted); }
+.empty { color: var(--muted); font-size: 0.92rem; }
+.notes { margin: 1.6rem 0 2.5rem; font-size: 0.92rem; color: var(--muted); }
+.notes h2 { font-family: var(--display); font-size: 1.1rem; color: var(--navy); margin-bottom: 0.4rem; }
+.notes ul { padding-left: 1.1rem; display: grid; gap: 0.3rem; }
+footer { background: var(--navy-deep); color: rgba(255,255,255,0.8); padding: 1.4rem 0; font-size: 0.9rem; }
+footer a { color: #fff; }
+.sr { position: absolute; left: -9999px; }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><a href="../">Mubarak Adedeji</a><a class="back" href="../#projects">Back to projects</a></div></div>
+<header class="head"><div class="wrap">
+  <h1>Where health commodity orders arrive late</h1>
+  <p>43,379 real order lines from the USAID health supply program, entered between 2016 and 2024. It opens on 2019 to 2023, the years with steady late rates. Use the filters to change the years, transport mode or product.</p>
+</div></header>
+
+<form class="filters" aria-label="Filters" onsubmit="return false">
+  <div class="wrap">
+    <div><label for="f-from">From year</label><select id="f-from"></select></div>
+    <div><label for="f-to">To year</label><select id="f-to"></select></div>
+    <div><label for="f-mode">Transport mode</label><select id="f-mode"></select></div>
+    <div><label for="f-cat">Product category</label><select id="f-cat"></select></div>
+    <div><label for="f-min">Min orders per country</label><select id="f-min"><option value="30">At least 30</option><option value="100" selected>At least 100</option><option value="300">At least 300</option></select></div>
+    <div><button type="button" id="reset">Reset filters</button></div>
+  </div>
+</form>
+
+<main class="wrap" id="main">
+  <section class="kpis" aria-live="polite">
+    <div class="kpi"><div class="v" id="k-orders"></div><div class="l">order lines in this view</div></div>
+    <div class="kpi"><div class="v" id="k-late"></div><div class="l" id="k-late-l"></div></div>
+    <div class="kpi"><div class="v" id="k-rate"></div><div class="l" id="k-rate-l"></div></div>
+  </section>
+
+  <section class="read" aria-live="polite" id="read"></section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Late rate by year the order was entered</h2>
+      <p class="sub">Share of order lines delivered late. Grey bars are outside the year filter. The 2024 bar is partial: the file holds only lines already delivered.</p>
+      <div class="years" id="years" role="img" aria-label="Late rate by year"></div>
+      <div class="yearlabels" id="yearlabels"></div>
+    </section>
+
+    <div class="grid two">
+      <section class="card">
+        <h2>Late rate by country</h2>
+        <p class="sub" id="country-sub"></p>
+        <div class="rows" id="countries"></div>
+        <button type="button" class="more" id="more" hidden></button>
+      </section>
+      <div class="grid">
+        <section class="card">
+          <h2>Late rate by transport mode</h2>
+          <p class="sub">Other filters apply. The selected mode is in bold.</p>
+          <div class="rows" id="modes"></div>
+        </section>
+        <section class="card">
+          <h2>Late rate by product category</h2>
+          <p class="sub">The 10 categories with the most orders in this view (at least 50 orders).</p>
+          <div class="rows" id="cats"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <section class="notes">
+    <h2>How to read this</h2>
+    <ul>
+      <li><strong>Late</strong> means the line's delivery status in the source file is "Delivered - Late". Early and on-time lines count as not late. 17 lines with no status are left out.</li>
+      <li>The late rate fell sharply: 72% of lines entered in 2016 were late, against 7% to 11% a year from 2019 to 2023. A rate for all years together mixes those two periods, so choose a year range before comparing countries.</li>
+      <li>Rates for a few hundred orders move by several points from chance alone. Check the order counts shown beside each bar before drawing conclusions.</li>
+      <li>This shows where lateness happened, not why. It is not a ranking of suppliers or countries.</li>
+      <li>Source: USAID GHSC-PSM Health Commodity Delivery Dataset, read from an Internet Archive copy dated 29 January 2025. Method and checks: <a href="https://github.com/Mubydeji/health-commodity-delivery-model">project code</a>.</li>
+    </ul>
+  </section>
+</main>
+<footer><div class="wrap">Built by Mubarak Adedeji. The page holds only counts by year, country, mode and category, not individual orders.</div></footer>
+
+<script>
+const DATA = /*DATA*/null/*END*/;
+(function () {
+  var D = DATA, Y0 = 2016, Y1 = 2024;
+  var C = D.dims.country, M = D.dims.mode, G = D.dims.category, R = D.rows;
+  var $ = function (id) { return document.getElementById(id); };
+  var DEF = { from: 2019, to: 2023, mode: -1, cat: -1, min: 100 };
+  var state = Object.assign({}, DEF), showAll = false;
+  var num = function (v) { return v.toLocaleString("en-US"); };
+  var pct = function (v) { return (v * 100).toFixed(1) + "%"; };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+
+  function fill(sel, items, valueFn) {
+    sel.innerHTML = items.map(function (t, i) { return '<option value="' + valueFn(i) + '">' + esc(t) + "</option>"; }).join("");
+  }
+  var years = []; for (var y = Y0; y <= Y1; y++) years.push(y);
+  fill($("f-from"), years, function (i) { return years[i]; });
+  fill($("f-to"), years, function (i) { return years[i]; });
+  $("f-from").value = DEF.from; $("f-to").value = DEF.to;
+  var catCounts = {}; R.forEach(function (r) { catCounts[r[3]] = (catCounts[r[3]] || 0) + r[4]; });
+  var catOrder = Object.keys(catCounts).map(Number).sort(function (a, b) { return catCounts[b] - catCounts[a]; });
+  $("f-mode").innerHTML = '<option value="-1">All modes</option>' + M.map(function (m, i) { return '<option value="' + i + '">' + esc(m) + "</option>"; }).join("");
+  $("f-cat").innerHTML = '<option value="-1">All categories</option>' + catOrder.map(function (i) { return '<option value="' + i + '">' + esc(G[i]) + "</option>"; }).join("");
+
+  function pick(o) {
+    o = o || {};
+    return R.filter(function (r) {
+      if (!o.ignoreYear && (r[0] < state.from || r[0] > state.to)) return false;
+      if (!o.ignoreMode && state.mode >= 0 && r[2] !== state.mode) return false;
+      if (!o.ignoreCat && state.cat >= 0 && r[3] !== state.cat) return false;
+      return true;
+    });
+  }
+  function group(rows, keyIdx) {
+    var m = {};
+    rows.forEach(function (r) { var k = r[keyIdx]; if (!m[k]) m[k] = { key: k, n: 0, late: 0 }; m[k].n += r[4]; m[k].late += r[5]; });
+    return Object.keys(m).map(function (k) { var g = m[k]; g.rate = g.n ? g.late / g.n : 0; return g; });
+  }
+  function bars(el, items, nameFn, selKey, hiKey) {
+    if (!items.length) { el.innerHTML = '<p class="empty">No groups meet the minimum number of orders for this view.</p>'; return; }
+    var max = Math.max.apply(null, items.map(function (g) { return g.rate; })) || 0.01;
+    el.innerHTML = items.map(function (g) {
+      var cls = "r" + (g.key === hiKey ? " hi" : "") + (g.key === selKey ? " sel" : "");
+      return '<div class="' + cls + '"><span class="name" title="' + esc(nameFn(g.key)) + '">' + esc(nameFn(g.key)) + '</span><span class="track"><span class="fill" style="width:' + (g.rate / max * 100).toFixed(1) + '%"></span></span><span class="num">' + pct(g.rate) + ' <small>of ' + num(g.n) + "</small></span></div>";
+    }).join("");
+  }
+
+  var totalRate = D.totals.late / D.totals.orders;
+
+  function render() {
+    var rows = pick(), n = 0, late = 0;
+    rows.forEach(function (r) { n += r[4]; late += r[5]; });
+    var rate = n ? late / n : 0;
+    $("k-orders").textContent = num(n);
+    $("k-late").textContent = num(late);
+    $("k-late-l").textContent = "of them were late";
+    $("k-rate").textContent = n ? pct(rate) : "n/a";
+    $("k-rate-l").textContent = "late rate in this view (all orders, all years: " + pct(totalRate) + ")";
+
+    // Year chart: mode and category filters apply, the year filter only shades.
+    var yr = group(pick({ ignoreYear: true }), 0), byYear = {};
+    yr.forEach(function (g) { byYear[g.key] = g; });
+    var ymax = Math.max.apply(null, yr.map(function (g) { return g.rate; })) || 0.01;
+    $("years").innerHTML = years.map(function (y) {
+      var g = byYear[y] || { n: 0, late: 0, rate: 0 };
+      var cls = "col" + ((y < state.from || y > state.to) ? " off" : "") + (y === Y1 ? " part" : "");
+      return '<div class="' + cls + '" title="' + y + ': ' + g.late + ' late of ' + g.n + '"><span class="val">' + (g.n ? pct(g.rate) : "") + '</span><span class="bar" style="height:' + (g.n ? Math.max(g.rate / ymax * 100 * 0.86, 1) : 0) + '%"></span></div>';
+    }).join("");
+    $("yearlabels").innerHTML = years.map(function (y) { return "<span>" + y + "</span>"; }).join("");
+
+    // Countries
+    var cs = group(rows, 1).filter(function (g) { return g.n >= state.min; }).sort(function (a, b) { return b.rate - a.rate; });
+    var hidden = group(rows, 1).length - cs.length;
+    $("country-sub").textContent = "Countries with at least " + state.min + " orders in this view" + (hidden > 0 ? " (" + hidden + " smaller countries hidden)" : "") + ". Highest rate first." + (cs.length > 15 && !showAll ? " Showing the top 15." : "");
+    var shown = showAll ? cs : cs.slice(0, 15);
+    bars($("countries"), shown, function (k) { return C[k]; }, -2, -2);
+    $("more").hidden = cs.length <= 15;
+    $("more").textContent = showAll ? "Show the top 15 only" : "Show all " + cs.length + " countries";
+
+    // Modes (own filter ignored)
+    var ms = group(pick({ ignoreMode: true }), 2).filter(function (g) { return g.n >= 30; }).sort(function (a, b) { return b.n - a.n; });
+    bars($("modes"), ms, function (k) { return M[k]; }, state.mode, -2);
+
+    // Categories (own filter ignored)
+    var gs = group(pick({ ignoreCat: true }), 3).filter(function (g) { return g.n >= 50; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 10);
+    bars($("cats"), gs, function (k) { return G[k]; }, state.cat, -2);
+
+    // Plain sentences
+    var s = "<p><strong>In this view,</strong> " + num(late) + " of " + num(n) + " order lines were late (" + (n ? pct(rate) : "n/a") + ").</p>";
+    if (cs.length >= 2) {
+      var hi = cs[0], lo = cs[cs.length - 1];
+      s += "<p>Among countries with at least " + state.min + " orders, the late rate runs from " + pct(lo.rate) + " in " + esc(C[lo.key]) + " (" + num(lo.n) + " orders) to " + pct(hi.rate) + " in " + esc(C[hi.key]) + " (" + num(hi.n) + " orders).</p>";
+    } else if (!n) {
+      s += "<p>No order lines match these filters.</p>";
+    }
+    if (state.from < 2019 && state.to > 2018) s += "<p>This range includes 2016 to 2018, when late rates were far higher. Narrow the years to compare countries fairly.</p>";
+    $("read").innerHTML = s;
+  }
+
+  $("f-from").addEventListener("change", function () { state.from = +this.value; if (state.from > state.to) { state.to = state.from; $("f-to").value = state.to; } render(); });
+  $("f-to").addEventListener("change", function () { state.to = +this.value; if (state.to < state.from) { state.from = state.to; $("f-from").value = state.from; } render(); });
+  $("f-mode").addEventListener("change", function () { state.mode = +this.value; render(); });
+  $("f-cat").addEventListener("change", function () { state.cat = +this.value; render(); });
+  $("f-min").addEventListener("change", function () { state.min = +this.value; render(); });
+  $("more").addEventListener("click", function () { showAll = !showAll; render(); });
+  $("reset").addEventListener("click", function () {
+    state = Object.assign({}, DEF); showAll = false;
+    $("f-from").value = DEF.from; $("f-to").value = DEF.to; $("f-mode").value = -1; $("f-cat").value = -1; $("f-min").value = 100; render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
