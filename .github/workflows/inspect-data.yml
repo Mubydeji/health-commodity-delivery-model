@@ -1,6 +1,7 @@
 name: Inspect data
 
-# Manual only. Checks which public data hosts the runner can reach. Nothing is saved to the repo.
+# Manual only. Downloads the archived USAID file and prints its columns and a summary to the log.
+# Nothing is saved to the repo.
 
 on:
   workflow_dispatch:
@@ -9,21 +10,32 @@ permissions:
   contents: read
 
 jobs:
-  probe:
+  inspect:
     runs-on: ubuntu-latest
     steps:
-      - name: Probe hosts
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Download the archived copy
         run: |
-          probe() { printf '%s  ' "$1"; curl -s -L -o /tmp/p.out -w '%{http_code} %{size_download}\n' --max-time 25 "$1" || echo "no answer"; }
-          probe "https://archive.org/wayback/available?url=data.usaid.gov/api/views/tikn-bfy4/rows.csv?accessType=DOWNLOAD"
-          cat /tmp/p.out; echo
-          probe "https://web.archive.org/cdx/search/cdx?url=data.usaid.gov/api/views/tikn-bfy4/rows.csv*&output=json&limit=8"
-          cat /tmp/p.out; echo
-          probe "https://data.usaid.gov/d/tikn-bfy4"
-          probe "https://data.cdc.gov/api/views/metadata/v1"
-          probe "https://ghoapi.azureedge.net/api/Indicator?\$top=1"
-          probe "https://api.worldbank.org/v2/country/NGA/indicator/SP.POP.TOTL?format=json"
-          probe "https://raw.githubusercontent.com/owid/covid-19-data/master/README.md"
-          probe "https://data.humdata.org/api/3/action/package_search?q=nigeria&rows=1"
-          probe "https://zenodo.org/api/records?q=malaria&size=1"
-          probe "https://www.kaggle.com/datasets/apoorvwatsky/supply-chain-shipment-pricing-data"
+          curl -L --retry 3 --fail --max-time 600 -o delivery.csv \
+            "https://web.archive.org/web/20250129194228id_/https://data.usaid.gov/api/views/tikn-bfy4/rows.csv?accessType=DOWNLOAD"
+          ls -l delivery.csv
+          sha256sum delivery.csv
+          head -c 1200 delivery.csv
+      - name: Summarise
+        run: |
+          pip install -q pandas
+          python - <<'PY'
+          import pandas as pd
+          pd.set_option("display.width", 250)
+          pd.set_option("display.max_columns", 80)
+          pd.set_option("display.max_colwidth", 40)
+          df = pd.read_csv("delivery.csv", low_memory=False)
+          print(df.shape)
+          print(pd.DataFrame({"dtype": df.dtypes.astype(str), "missing": df.isna().mean().round(3), "unique": df.nunique()}).to_string())
+          print(df.head(4).T.to_string())
+          for c in df.columns:
+              if df[c].nunique() <= 12:
+                  print(c, df[c].value_counts(dropna=False).head(12).to_dict())
+          PY
