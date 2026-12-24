@@ -9,14 +9,14 @@ Supply Chain program, using only facts known at order time and a split by order 
 **Result: what is known when an order is placed says very little about whether it will be late.**
 The best model ranks late orders a little better than chance (ROC-AUC about 0.6) and is slightly
 better calibrated than a single late rate. Adding recent delivery history did not help ranking.
-I treat about 0.6 as the ceiling for what this file can say before an order ships.
+I do not expect this data to do much better than 0.6 before an order ships.
 
 ## Results (test: orders entered 2022 to 2023, 8,747 lines, 9.1% late)
 
 | Late delivery | PR-AUC | ROC-AUC | Brier (lower is better) |
 |---|---|---|---|
 | Boosting, order facts only | 0.133 | 0.596 | 0.0855 |
-| Boosting, order facts and recent history | 0.131 | 0.564 | 0.0846 |
+| Boosting, order facts and recent history | 0.130 | 0.564 | 0.0846 |
 | Trailing country late rate (last 180 days) | 0.112 | 0.532 | 0.0882 |
 | Country and product rate baseline | 0.099 | 0.514 | 0.1013 |
 | Same late rate for every order (2016 to 2021) | 0.091 | 0.500 | 0.0961 |
@@ -44,7 +44,7 @@ What this says:
 - Order-time facts give a real but small signal. PR-AUC is about 46% above the late rate. ROC-AUC near 0.6 is too low to act on a single order.
 - Recent history (trailing late rates by country, transport mode, product category and product) did not improve ranking. It lowered Brier score by 0.001.
 - Severe delay is no easier to predict than late delivery.
-- The late rate fell from 72% (2016) to 7 to 11% (2019 to 2023). When training starts in 2018, a single late rate for every order gives a lower Brier score (0.0832) than any model here (0.0850 or higher). In plain terms: for probabilities, a flat recent rate is hard to beat.
+- The late rate fell from 72% (2016) to 7 to 11% (2019 to 2023). When training starts in 2018, a single late rate for every order gives a lower Brier score (0.0832) than the model trained from 2018 (0.0850). In plain terms: for probabilities, a flat recent rate is hard to beat.
 - The likely reason: lateness mostly comes from steps after the order is entered (approval, sourcing, manufacture, shipping), and those columns are excluded on purpose. This is a reading of the result, not something I tested.
 - Dropping the agreed-date gap changes little, so the result does not depend on that assumption.
 
@@ -70,7 +70,7 @@ Live at [mubydeji.github.io/delivery-dashboard](https://mubydeji.github.io/deliv
 python scripts/build_dashboard.py --out dashboard/index.html
 ```
 
-Tests check that the summary adds up to the raw totals (43,379 orders, 7,864 late) and that the page holds no order-level fields.
+Tests check that the summary adds up to the raw totals (43,379 order lines, 7,864 late) and that the page holds no order-level fields.
 The page opens on 2019 to 2023 because the late rate fell from 72% in 2016 to a steadier 7 to 11% after 2018, and mixing the two periods misleads.
 
 ## Data
@@ -85,7 +85,7 @@ lists it as public data.
 ## Run it
 
 ```
-make test         # lint and 17 tests
+make test         # lint and 21 tests
 make experiment   # fits the models, writes outputs/metrics.json and outputs/calibration.png
 ```
 
