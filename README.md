@@ -1,4 +1,4 @@
-# Health commodity delivery model
+# Will a medicine delivery arrive late?
 
 [![CI](https://github.com/Mubydeji/health-commodity-delivery-model/actions/workflows/ci.yml/badge.svg)](https://github.com/Mubydeji/health-commodity-delivery-model/actions/workflows/ci.yml)
 
@@ -6,7 +6,7 @@ Can we estimate, when an order is entered, whether a health commodity shipment w
 This project tests that on 43,379 real order lines (2016 to 2024) from the USAID Global Health
 Supply Chain program, using only facts known at order time and a split by order date.
 
-**Result: order-time facts carry a small signal, and extra effort did not raise it.**
+**Result: what is known when an order is placed says very little about whether it will be late.**
 The best model ranks late orders a little better than chance (ROC-AUC about 0.6) and is slightly
 better calibrated than a single late rate. Adding recent delivery history did not help ranking.
 I treat about 0.6 as the ceiling for what this file can say before an order ships.
